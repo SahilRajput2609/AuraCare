@@ -3,7 +3,7 @@ name: Build AuraCare Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
 
 jobs:
   build-apk:
@@ -17,16 +17,26 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - name: Install dependencies
+          cache: true
+      - name: Prepare Android project & Firebase config
         working-directory: flutter_app
-        run: flutter pub get
+        run: |
+          if [ -n "${{ secrets.GOOGLE_SERVICES_JSON }}" ]; then
+            echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > android/app/google-services.json
+          fi
+          flutter create . --org com.example --project-name auracare
+          flutter pub get
       - name: Build release APK
         working-directory: flutter_app
         run: |
+          API_URL="${{ secrets.API_BASE_URL }}"
+          if [ -z "$API_URL" ]; then
+            API_URL="https://ais-pre-ovgqzjgaoybc2pvxv5w2jt-945809929333.asia-northeast1.run.app"
+          fi
           flutter build apk --release \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
-            --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL }}
+            --dart-define=API_BASE_URL="$API_URL"
       - name: Upload AuraCare APK
         uses: actions/upload-artifact@v4
         with:
