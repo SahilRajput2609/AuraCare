@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "39662210511",
+    "firebase_url": "https://auracare-6f1ee-default-rtdb.firebaseio.com",
+    "project_id": "auracare-6f1ee",
+    "storage_bucket": "auracare-6f1ee.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39662210511:android:f3ae0dfd46b05a1f3096ba",
+        "android_client_info": {
+          "package_name": "com.example.auracare"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "39662210511-a1mc1q4fq8gahhh133js2n9d12kdq33m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAah4qAII3kOF33CSBBujbLIYYGDgxETmc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "39662210511-a1mc1q4fq8gahhh133js2n9d12kdq33m.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

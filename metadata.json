@@ -1,0 +1,6 @@
+{
+  "name": "AuraCare",
+  "description": "Your Space. Your Support. Your Wellbeing. Student mental health companion with mood check-ins, anonymous venting, peer support, insights, video counselling, and private counsellor booking.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
