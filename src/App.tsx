@@ -14,6 +14,8 @@ import { BreathingModal } from './components/BreathingModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { StudentProfileForm } from './components/StudentProfileForm';
+import { AdminDashboardScreen } from './screens/AdminDashboardScreen';
+import { AdminLoginScreen } from './screens/AdminLoginScreen';
 import { BookingScreen } from './screens/BookingScreen';
 import { CommunityScreen } from './screens/CommunityScreen';
 import { CounsellorListScreen } from './screens/CounsellorListScreen';
@@ -29,6 +31,12 @@ import { SupportScreen } from './screens/SupportScreen';
 import { VentingScreen } from './screens/VentingScreen';
 import { VideoCallScreen } from './screens/VideoCallScreen';
 import {
+  AdminService,
+  getDefaultAdminConfig,
+  type PublicAdminConfig,
+  type StudentAccessCheckResult,
+} from './services/adminService';
+import {
   clearAuraState,
   getDefaultState,
   getProfileStorageKey,
@@ -40,6 +48,7 @@ import {
 import { FirebaseService } from './services/firebaseClient';
 import { SupabaseService } from './services/supabaseClient';
 import type {
+  AdminConfig,
   AppNotification,
   AppSettings,
   Booking,
@@ -66,18 +75,28 @@ const NAV_ITEMS: {
 export default function App() {
   const [state, setState] = useState<PersistedAuraState>(getDefaultState);
   const [hydrated, setHydrated] = useState(false);
-  const [authScreen, setAuthScreen] = useState<'login' | 'phone'>('login');
+  const [authScreen, setAuthScreen] = useState<'login' | 'phone' | 'admin-login'>('login');
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [subScreen, setSubScreen] = useState<SubScreen>({ type: 'none' });
   const [breathingOpen, setBreathingOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const [publicConfig, setPublicConfig] = useState<PublicAdminConfig>(getDefaultAdminConfig);
+  const [studentAccessRule, setStudentAccessRule] = useState<StudentAccessCheckResult | null>(null);
+  const [adminSession, setAdminSession] = useState<{
+    token: string;
+    adminEmail: string;
+    configuredViaEnv: boolean;
+  } | null>(null);
+  const [adminFullConfig, setAdminFullConfig] = useState<AdminConfig | null>(null);
 
   useEffect(() => {
     Promise.all([
       loadAuraState(),
       SupabaseService.fetchVents(),
       FirebaseService.fetchVents(),
-    ]).then(([loaded, sbVents, fbVents]) => {
+      AdminService.fetchPublicConfig(),
+    ]).then(([loaded, sbVents, fbVents, pubCfg]) => {
       const mergedVents = [...loaded.vents];
       const seen = new Set(mergedVents.map((v) => v.id));
       for (const remote of [...sbVents, ...fbVents]) {
@@ -87,6 +106,7 @@ export default function App() {
         }
       }
       setState({ ...loaded, vents: mergedVents });
+      setPublicConfig(pubCfg);
       setHydrated(true);
     });
   }, []);
@@ -95,6 +115,24 @@ export default function App() {
     if (!hydrated) return;
     saveAuraState(state);
   }, [state, hydrated]);
+
+  useEffect(() => {
+    if (!state.user) {
+      setStudentAccessRule(null);
+      return;
+    }
+    let active = true;
+    AdminService.checkStudentAccess([
+      state.user.email,
+      state.user.phone,
+      state.user.id,
+    ]).then((rule) => {
+      if (active) setStudentAccessRule(rule);
+    });
+    return () => {
+      active = false;
+    };
+  }, [state.user, publicConfig.updatedAt]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -112,10 +150,92 @@ export default function App() {
     return Math.max(1, Math.min(30, state.moods.length));
   }, [state.moods.length]);
 
+  const mergedNotifications = useMemo(() => {
+    const existingIds = new Set(state.notifications.map((n) => n.id));
+    const broadcastItems: AppNotification[] = publicConfig.broadcasts
+      .filter((b) => !existingIds.has(b.id))
+      .map((b) => ({
+        id: b.id,
+        title: b.title,
+        body: b.message,
+        category: 'reminder' as const,
+        timeLabel: 'Campus Update',
+        read: false,
+        targetTab: 'home' as const,
+      }));
+    return [...broadcastItems, ...state.notifications];
+  }, [publicConfig.broadcasts, state.notifications]);
+
   const unreadCount = useMemo(
-    () => state.notifications.filter((n) => !n.read).length,
-    [state.notifications]
+    () => mergedNotifications.filter((n) => !n.read).length,
+    [mergedNotifications]
   );
+
+  const visibleCommunityPosts = useMemo(() => {
+    const removed = new Set(publicConfig.removedPostIds);
+    return state.communityPosts.filter((p) => !removed.has(p.id));
+  }, [publicConfig.removedPostIds, state.communityPosts]);
+
+  const effectiveFeatures = useMemo(() => {
+    const g = publicConfig.features;
+    const s = studentAccessRule?.features;
+    return {
+      venting: g.ventingEnabled && (s ? s.venting : true),
+      peerSupport: g.peerSupportEnabled && (s ? s.peerSupport : true),
+      counselling: g.counsellorsEnabled && (s ? s.counselling : true),
+      community: g.communityEnabled && (s ? s.community : true),
+      videoCall: g.videoCallEnabled && (s ? s.videoCall : true),
+      subscriptions: g.subscriptionsEnabled,
+    };
+  }, [publicConfig.features, studentAccessRule]);
+
+  const effectiveSubscription: SubscriptionState = useMemo(() => {
+    const grant = studentAccessRule?.grantedPlan;
+    if (grant && grant !== 'default') {
+      const planNames = {
+        starter: 'Starter Student',
+        pro: 'Campus Wellness Pro',
+        enterprise: 'Institution Enterprise',
+      } as const;
+      return {
+        ...state.subscription,
+        planId: grant,
+        planName: planNames[grant],
+        status: 'active',
+      };
+    }
+    return state.subscription;
+  }, [state.subscription, studentAccessRule]);
+
+  const handleAdminAuthenticated = async (payload: {
+    token: string;
+    adminEmail: string;
+    configuredViaEnv: boolean;
+  }) => {
+    try {
+      const { config } = await AdminService.fetchFullConfig(payload.token);
+      setAdminSession(payload);
+      setAdminFullConfig(config);
+      setAuthScreen('login');
+      showToast('Signed in as Admin');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to load Admin console');
+    }
+  };
+
+  const handleAdminConfigSaved = (next: AdminConfig) => {
+    setAdminFullConfig(next);
+    const { studentAccess: _sa, ...pub } = next;
+    setPublicConfig(pub);
+  };
+
+  const handleAdminLogout = () => {
+    setAdminSession(null);
+    setAdminFullConfig(null);
+    setAuthScreen('login');
+    AdminService.fetchPublicConfig().then(setPublicConfig);
+    showToast('Signed out of Admin');
+  };
 
   const handleLoginSuccess = async (incomingUser: UserProfile) => {
     const profileKey = getProfileStorageKey(incomingUser);
@@ -486,7 +606,39 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={motionReduced}>
-      {!state.user ? (
+      {adminSession && adminFullConfig ? (
+        <>
+          <AdminDashboardScreen
+            adminToken={adminSession.token}
+            adminEmail={adminSession.adminEmail}
+            configuredViaEnv={adminSession.configuredViaEnv}
+            config={adminFullConfig}
+            knownStudents={Object.values(state.savedProfiles)}
+            communityPosts={state.communityPosts}
+            onConfigSaved={handleAdminConfigSaved}
+            onCredentialsUpdated={(creds) =>
+              setAdminSession((prev) =>
+                prev ? { ...prev, token: creds.token, adminEmail: creds.adminEmail } : null
+              )
+            }
+            onLogout={handleAdminLogout}
+            onNotifyToast={showToast}
+          />
+          <AnimatePresence>
+            {toast && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 12 }}
+                className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-full bg-[#1E1B4B] px-4 py-2.5 text-xs font-semibold text-white shadow-lg whitespace-nowrap"
+              >
+                <CheckCircle2 className="h-4 w-4 text-[#C4B5FD]" />
+                <span>{toast}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </>
+      ) : !state.user ? (
         <AnimatePresence mode="wait">
           {authScreen === 'login' ? (
             <motion.div
@@ -499,6 +651,21 @@ export default function App() {
               <LoginScreen
                 onLoginSuccess={handleLoginSuccess}
                 onOpenPhoneLogin={() => setAuthScreen('phone')}
+                onOpenAdminLogin={() => setAuthScreen('admin-login')}
+                allowNewSignups={publicConfig.features.allowNewSignups}
+              />
+            </motion.div>
+          ) : authScreen === 'admin-login' ? (
+            <motion.div
+              key="auth-admin"
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 18 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <AdminLoginScreen
+                onBack={() => setAuthScreen('login')}
+                onAdminAuthenticated={handleAdminAuthenticated}
               />
             </motion.div>
           ) : (
@@ -516,6 +683,26 @@ export default function App() {
             </motion.div>
           )}
         </AnimatePresence>
+      ) : studentAccessRule?.status === 'suspended' ? (
+        <div className="min-h-dvh bg-[#F8F7FF] flex items-center justify-center px-5 py-8">
+          <div className="w-full max-w-md rounded-3xl bg-white p-7 border border-red-200 text-center space-y-4">
+            <AuraLogo size={48} className="mx-auto" />
+            <h2 className="font-display text-xl font-bold text-[#1E1B4B]">
+              Account Access Paused
+            </h2>
+            <p className="text-sm text-gray-600">
+              Access for <strong>{state.user.email || state.user.phone || state.user.name}</strong>{' '}
+              has been paused by your campus administrator.
+            </p>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full min-h-[46px] rounded-full bg-[#1E1B4B] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#312E81]"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
       ) : !state.user.profileCompleted ? (
         <StudentProfileForm
           user={state.user}
@@ -650,6 +837,7 @@ export default function App() {
                     transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                   >
                     <CounsellorListScreen
+                      counsellors={publicConfig.counsellors}
                       onBack={() => setSubScreen({ type: 'none' })}
                       onSelectCounsellor={(counsellor) =>
                         setSubScreen({ type: 'booking', counsellor })
@@ -669,12 +857,14 @@ export default function App() {
                       onBack={() => setSubScreen({ type: 'none' })}
                       onConfirmBooking={handleConfirmBooking}
                       onJoinVideoCall={(booking) =>
-                        setSubScreen({
-                          type: 'video-call',
-                          counsellorName: booking.counsellorName,
-                          specialty: booking.specialty,
-                          bookingId: booking.id,
-                        })
+                        effectiveFeatures.videoCall
+                          ? setSubScreen({
+                              type: 'video-call',
+                              counsellorName: booking.counsellorName,
+                              specialty: booking.specialty,
+                              bookingId: booking.id,
+                            })
+                          : showToast('Video calls are currently disabled by Admin')
                       }
                     />
                   </motion.div>
@@ -719,7 +909,7 @@ export default function App() {
                     transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                   >
                     <NotificationsScreen
-                      notifications={state.notifications}
+                      notifications={mergedNotifications}
                       onBack={() => setSubScreen({ type: 'none' })}
                       onMarkRead={handleMarkNotificationRead}
                       onMarkAllRead={handleMarkAllNotificationsRead}
@@ -741,7 +931,7 @@ export default function App() {
                   >
                     <SubscriptionScreen
                       user={state.user}
-                      currentSubscription={state.subscription}
+                      currentSubscription={effectiveSubscription}
                       onBack={() => setSubScreen({ type: 'none' })}
                       onUpgradeSuccess={handleUpgradeSubscription}
                     />
@@ -775,6 +965,10 @@ export default function App() {
                         selectedMood={selectedMood}
                         streakDays={streakDays}
                         upcomingBooking={state.bookings[0]}
+                        ventingEnabled={effectiveFeatures.venting}
+                        counsellorsEnabled={effectiveFeatures.counselling}
+                        videoCallEnabled={effectiveFeatures.videoCall}
+                        subscriptionsEnabled={effectiveFeatures.subscriptions}
                         onSelectMood={handleSelectMood}
                         onOpenVenting={() => setSubScreen({ type: 'venting' })}
                         onOpenCounsellors={() => setSubScreen({ type: 'counsellors' })}
@@ -793,6 +987,10 @@ export default function App() {
                     )}
                     {activeTab === 'support' && (
                       <SupportScreen
+                        helplines={publicConfig.helplines}
+                        ventingEnabled={effectiveFeatures.venting}
+                        peerSupportEnabled={effectiveFeatures.peerSupport}
+                        counsellorsEnabled={effectiveFeatures.counselling}
                         onOpenVenting={() => setSubScreen({ type: 'venting' })}
                         onOpenPeerSupport={() => setSubScreen({ type: 'peer-support' })}
                         onOpenCounsellors={() => setSubScreen({ type: 'counsellors' })}
@@ -800,12 +998,23 @@ export default function App() {
                       />
                     )}
                     {activeTab === 'community' && (
-                      <CommunityScreen
-                        posts={state.communityPosts}
-                        onToggleSupport={handleToggleSupport}
-                        onAddReply={handleAddReply}
-                        onCreatePost={handleCreatePost}
-                      />
+                      effectiveFeatures.community ? (
+                        <CommunityScreen
+                          posts={visibleCommunityPosts}
+                          onToggleSupport={handleToggleSupport}
+                          onAddReply={handleAddReply}
+                          onCreatePost={handleCreatePost}
+                        />
+                      ) : (
+                        <div className="rounded-3xl bg-white p-8 border border-[#EDE9FE] text-center space-y-2">
+                          <h3 className="font-display text-lg font-bold text-[#1E1B4B]">
+                            Community Temporarily Paused
+                          </h3>
+                          <p className="text-sm text-gray-500">
+                            Your campus administrator has currently restricted access to Community circles.
+                          </p>
+                        </div>
+                      )
                     )}
                     {activeTab === 'insights' && (
                       <InsightsScreen
@@ -825,7 +1034,7 @@ export default function App() {
                         user={state.user}
                         bookings={state.bookings}
                         settings={state.settings}
-                        subscription={state.subscription}
+                        subscription={effectiveSubscription}
                         activeSection={
                           subScreen.type === 'profile-detail' ? subScreen.section : null
                         }
@@ -833,14 +1042,20 @@ export default function App() {
                           setSubScreen({ type: 'profile-detail', section })
                         }
                         onOpenEditProfile={() => setSubScreen({ type: 'edit-profile' })}
-                        onOpenSubscription={() => setSubScreen({ type: 'subscription' })}
+                        onOpenSubscription={() =>
+                          effectiveFeatures.subscriptions
+                            ? setSubScreen({ type: 'subscription' })
+                            : showToast('Subscriptions are currently managed by Admin')
+                        }
                         onJoinVideoCall={(booking) =>
-                          setSubScreen({
-                            type: 'video-call',
-                            counsellorName: booking.counsellorName,
-                            specialty: booking.specialty,
-                            bookingId: booking.id,
-                          })
+                          effectiveFeatures.videoCall
+                            ? setSubScreen({
+                                type: 'video-call',
+                                counsellorName: booking.counsellorName,
+                                specialty: booking.specialty,
+                                bookingId: booking.id,
+                              })
+                            : showToast('Video calls are currently disabled by Admin')
                         }
                         onBackFromSection={() => setSubScreen({ type: 'none' })}
                         onCancelBooking={handleCancelBooking}

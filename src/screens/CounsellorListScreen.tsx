@@ -5,6 +5,7 @@ import { COUNSELLORS } from '../services/auraStore';
 import type { Counsellor } from '../types/auracare';
 
 interface CounsellorListScreenProps {
+  counsellors?: Counsellor[];
   onBack: () => void;
   onSelectCounsellor: (counsellor: Counsellor) => void;
 }
@@ -12,6 +13,7 @@ interface CounsellorListScreenProps {
 const CATEGORIES = ['All', 'Anxiety', 'Exams', 'Relationships', 'Sleep'] as const;
 
 export const CounsellorListScreen: React.FC<CounsellorListScreenProps> = ({
+  counsellors = COUNSELLORS,
   onBack,
   onSelectCounsellor,
 }) => {
@@ -19,8 +21,8 @@ export const CounsellorListScreen: React.FC<CounsellorListScreenProps> = ({
 
   const filtered =
     filter === 'All'
-      ? COUNSELLORS
-      : COUNSELLORS.filter((c) => c.category === filter);
+      ? counsellors
+      : counsellors.filter((c) => c.category === filter);
 
   return (
     <div className="space-y-5">

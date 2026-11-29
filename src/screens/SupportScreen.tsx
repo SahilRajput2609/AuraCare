@@ -11,14 +11,39 @@ import {
   X,
 } from 'lucide-react';
 
+import type { EmergencyHelpline } from '../types/auracare';
+
 interface SupportScreenProps {
+  helplines?: EmergencyHelpline[];
+  ventingEnabled?: boolean;
+  peerSupportEnabled?: boolean;
+  counsellorsEnabled?: boolean;
   onOpenVenting: () => void;
   onOpenPeerSupport: () => void;
   onOpenCounsellors: () => void;
   onOpenBreathing: () => void;
 }
 
+const DEFAULT_HELPLINES: EmergencyHelpline[] = [
+  {
+    id: 'tele-manas',
+    name: 'Tele-MANAS Helpline',
+    number: '14416',
+    subtitle: '24/7 Free & Confidential',
+  },
+  {
+    id: 'kiran',
+    name: 'KIRAN Mental Health Helpline',
+    number: '1800-599-0019',
+    subtitle: 'Toll-Free',
+  },
+];
+
 export const SupportScreen: React.FC<SupportScreenProps> = ({
+  helplines = DEFAULT_HELPLINES,
+  ventingEnabled = true,
+  peerSupportEnabled = true,
+  counsellorsEnabled = true,
   onOpenVenting,
   onOpenPeerSupport,
   onOpenCounsellors,
@@ -27,24 +52,36 @@ export const SupportScreen: React.FC<SupportScreenProps> = ({
   const [showEmergency, setShowEmergency] = useState(false);
 
   const items = [
-    {
-      title: 'Venting Box',
-      subtitle: 'Share anonymously, no judgement',
-      icon: MessageCircleHeart,
-      onClick: onOpenVenting,
-    },
-    {
-      title: 'Peer Support',
-      subtitle: 'Talk with students like you in topic circles',
-      icon: Users,
-      onClick: onOpenPeerSupport,
-    },
-    {
-      title: 'Book a Counsellor',
-      subtitle: 'Licensed professional, private & safe',
-      icon: HeartHandshake,
-      onClick: onOpenCounsellors,
-    },
+    ...(ventingEnabled
+      ? [
+          {
+            title: 'Venting Box',
+            subtitle: 'Share anonymously, no judgement',
+            icon: MessageCircleHeart,
+            onClick: onOpenVenting,
+          },
+        ]
+      : []),
+    ...(peerSupportEnabled
+      ? [
+          {
+            title: 'Peer Support',
+            subtitle: 'Talk with students like you in topic circles',
+            icon: Users,
+            onClick: onOpenPeerSupport,
+          },
+        ]
+      : []),
+    ...(counsellorsEnabled
+      ? [
+          {
+            title: 'Book a Counsellor',
+            subtitle: 'Licensed professional, private & safe',
+            icon: HeartHandshake,
+            onClick: onOpenCounsellors,
+          },
+        ]
+      : []),
     {
       title: '2-Minute Calm Breathing',
       subtitle: 'Guided 4-4-6 inhale and exhale rhythm',
@@ -106,7 +143,7 @@ export const SupportScreen: React.FC<SupportScreenProps> = ({
             Emergency Help
           </h3>
           <p className="mt-0.5 text-sm text-gray-500 tabular-nums">
-            Tele-MANAS 14416 · KIRAN 1800-599-0019
+            {helplines.map((h) => `${h.name.split(' ')[0]} ${h.number}`).join(' · ')}
           </p>
         </div>
         <ChevronRight className="h-5 w-5 text-gray-400 shrink-0" />
@@ -146,27 +183,33 @@ export const SupportScreen: React.FC<SupportScreenProps> = ({
               </p>
 
               <div className="mt-5 space-y-3">
-                <a
-                  href="tel:14416"
-                  className="w-full min-h-[52px] flex items-center justify-between rounded-2xl bg-[#7C3AED] px-5 py-3 text-white font-semibold shadow-sm hover:bg-[#6D28D9]"
-                >
-                  <div>
-                    <span className="block text-sm">Tele-MANAS Helpline</span>
-                    <span className="block text-xs text-[#EDE9FE] tabular-nums">14416 · 24/7 Free &amp; Confidential</span>
-                  </div>
-                  <PhoneCall className="h-5 w-5 shrink-0" />
-                </a>
-
-                <a
-                  href="tel:18005990019"
-                  className="w-full min-h-[52px] flex items-center justify-between rounded-2xl bg-[#EDE9FE] px-5 py-3 text-[#1E1B4B] font-semibold hover:bg-[#DDD6FE]"
-                >
-                  <div>
-                    <span className="block text-sm">KIRAN Mental Health Helpline</span>
-                    <span className="block text-xs text-gray-600 tabular-nums">1800-599-0019 · Toll-Free</span>
-                  </div>
-                  <PhoneCall className="h-5 w-5 text-[#7C3AED] shrink-0" />
-                </a>
+                {helplines.map((h, idx) => (
+                  <a
+                    key={h.id}
+                    href={`tel:${h.number.replace(/[^+\d]/g, '')}`}
+                    className={`w-full min-h-[52px] flex items-center justify-between rounded-2xl px-5 py-3 font-semibold ${
+                      idx === 0
+                        ? 'bg-[#7C3AED] text-white shadow-sm hover:bg-[#6D28D9]'
+                        : 'bg-[#EDE9FE] text-[#1E1B4B] hover:bg-[#DDD6FE]'
+                    }`}
+                  >
+                    <div>
+                      <span className="block text-sm">{h.name}</span>
+                      <span
+                        className={`block text-xs tabular-nums ${
+                          idx === 0 ? 'text-[#EDE9FE]' : 'text-gray-600'
+                        }`}
+                      >
+                        {h.number} · {h.subtitle}
+                      </span>
+                    </div>
+                    <PhoneCall
+                      className={`h-5 w-5 shrink-0 ${
+                        idx === 0 ? 'text-white' : 'text-[#7C3AED]'
+                      }`}
+                    />
+                  </a>
+                ))}
               </div>
 
               <div className="mt-5 rounded-2xl bg-[#F8F7FF] p-4 border border-[#EDE9FE]">

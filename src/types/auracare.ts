@@ -133,3 +133,57 @@ export interface SubscriptionState {
   verifiedMode?: 'razorpay' | 'preview' | 'free';
   activatedAt?: string;
 }
+
+export interface GlobalFeatureFlags {
+  ventingEnabled: boolean;
+  peerSupportEnabled: boolean;
+  counsellorsEnabled: boolean;
+  communityEnabled: boolean;
+  videoCallEnabled: boolean;
+  subscriptionsEnabled: boolean;
+  allowNewSignups: boolean;
+}
+
+export interface StudentFeatureAccess {
+  venting: boolean;
+  peerSupport: boolean;
+  counselling: boolean;
+  community: boolean;
+  videoCall: boolean;
+}
+
+export interface StudentAccessRule {
+  id: string;
+  identifier: string; // email or phone
+  name: string;
+  status: 'active' | 'suspended';
+  grantedPlan: 'default' | 'starter' | 'pro' | 'enterprise';
+  features: StudentFeatureAccess;
+  notes?: string;
+  updatedAt: string;
+}
+
+export interface EmergencyHelpline {
+  id: string;
+  name: string;
+  number: string;
+  subtitle: string;
+}
+
+export interface AdminBroadcast {
+  id: string;
+  title: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface AdminConfig {
+  features: GlobalFeatureFlags;
+  counsellors: Counsellor[];
+  studentAccess: StudentAccessRule[];
+  helplines: EmergencyHelpline[];
+  removedPostIds: string[];
+  broadcasts: AdminBroadcast[];
+  updatedAt: string;
+}
+

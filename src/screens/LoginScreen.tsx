@@ -10,11 +10,15 @@ import type { UserProfile } from '../types/auracare';
 interface LoginScreenProps {
   onLoginSuccess: (user: UserProfile) => void;
   onOpenPhoneLogin: () => void;
+  onOpenAdminLogin?: () => void;
+  allowNewSignups?: boolean;
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onLoginSuccess,
   onOpenPhoneLogin,
+  onOpenAdminLogin,
+  allowNewSignups = true,
 }) => {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
@@ -27,6 +31,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (mode === 'signup' && !allowNewSignups) {
+      setError('New student account creation is currently paused by your campus admin.');
+      return;
+    }
 
     const cleanEmail = email.trim();
     const cleanPass = password.trim();
@@ -304,6 +313,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <span>Private, encrypted &amp; student-safe space</span>
           </div>
           <PWAInstallButton />
+          {onOpenAdminLogin && (
+            <button
+              type="button"
+              onClick={onOpenAdminLogin}
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-gray-500 hover:text-[#1E1B4B] hover:bg-white transition-colors"
+            >
+              <Lock className="h-3.5 w-3.5 text-[#7C3AED]" />
+              <span>Admin Login</span>
+            </button>
+          )}
         </div>
       </motion.div>
     </div>

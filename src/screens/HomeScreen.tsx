@@ -22,6 +22,10 @@ interface HomeScreenProps {
   selectedMood: MoodType;
   streakDays: number;
   upcomingBooking?: Booking;
+  ventingEnabled?: boolean;
+  counsellorsEnabled?: boolean;
+  videoCallEnabled?: boolean;
+  subscriptionsEnabled?: boolean;
   onSelectMood: (mood: MoodType) => void;
   onOpenVenting: () => void;
   onOpenCounsellors: () => void;
@@ -45,6 +49,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   selectedMood,
   streakDays,
   upcomingBooking,
+  ventingEnabled = true,
+  counsellorsEnabled = true,
+  videoCallEnabled = true,
+  subscriptionsEnabled = true,
   onSelectMood,
   onOpenVenting,
   onOpenCounsellors,
@@ -108,45 +116,51 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.985 }}
-          onClick={onOpenVenting}
-          className="w-full text-left rounded-3xl bg-white p-5 shadow-xs border border-[#EDE9FE] hover:border-[#C4B5FD] transition-all flex items-center gap-4 min-h-[76px]"
-        >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE9FE] text-[#7C3AED]">
-            <MessageCircleHeart className="h-6 w-6" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="font-display text-base font-semibold text-[#1E1B4B]">Venting Box</h3>
-            <p className="mt-0.5 text-sm text-gray-500 truncate">
-              Share anonymously, no judgement
-            </p>
-          </div>
-          <ChevronRight className="h-5 w-5 text-gray-400 shrink-0" />
-        </motion.button>
+      {(ventingEnabled || counsellorsEnabled) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {ventingEnabled && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.985 }}
+              onClick={onOpenVenting}
+              className="w-full text-left rounded-3xl bg-white p-5 shadow-xs border border-[#EDE9FE] hover:border-[#C4B5FD] transition-all flex items-center gap-4 min-h-[76px]"
+            >
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE9FE] text-[#7C3AED]">
+                <MessageCircleHeart className="h-6 w-6" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-base font-semibold text-[#1E1B4B]">Venting Box</h3>
+                <p className="mt-0.5 text-sm text-gray-500 truncate">
+                  Share anonymously, no judgement
+                </p>
+              </div>
+              <ChevronRight className="h-5 w-5 text-gray-400 shrink-0" />
+            </motion.button>
+          )}
 
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.985 }}
-          onClick={onOpenCounsellors}
-          className="w-full text-left rounded-3xl bg-white p-5 shadow-xs border border-[#EDE9FE] hover:border-[#C4B5FD] transition-all flex items-center gap-4 min-h-[76px]"
-        >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE9FE] text-[#7C3AED]">
-            <HeartHandshake className="h-6 w-6" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="font-display text-base font-semibold text-[#1E1B4B]">
-              Book a Counsellor
-            </h3>
-            <p className="mt-0.5 text-sm text-gray-500 truncate">
-              Licensed professional, private &amp; safe
-            </p>
-          </div>
-          <ChevronRight className="h-5 w-5 text-gray-400 shrink-0" />
-        </motion.button>
-      </div>
+          {counsellorsEnabled && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.985 }}
+              onClick={onOpenCounsellors}
+              className="w-full text-left rounded-3xl bg-white p-5 shadow-xs border border-[#EDE9FE] hover:border-[#C4B5FD] transition-all flex items-center gap-4 min-h-[76px]"
+            >
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE9FE] text-[#7C3AED]">
+                <HeartHandshake className="h-6 w-6" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-base font-semibold text-[#1E1B4B]">
+                  Book a Counsellor
+                </h3>
+                <p className="mt-0.5 text-sm text-gray-500 truncate">
+                  Licensed professional, private &amp; safe
+                </p>
+              </div>
+              <ChevronRight className="h-5 w-5 text-gray-400 shrink-0" />
+            </motion.button>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="rounded-3xl bg-[#EDE9FE]/70 p-5 border border-[#DDD6FE] flex items-center justify-between gap-4">
@@ -188,7 +202,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </p>
               </div>
             </div>
-            {onJoinVideoCall && (
+            {onJoinVideoCall && videoCallEnabled && (
               <button
                 type="button"
                 onClick={() => onJoinVideoCall(upcomingBooking)}
@@ -210,7 +224,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 Only you can see your mood logs, journal, and vents.
               </p>
             </div>
-            {onOpenSubscription && (
+            {onOpenSubscription && subscriptionsEnabled && (
               <button
                 type="button"
                 onClick={onOpenSubscription}
