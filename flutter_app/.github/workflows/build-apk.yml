@@ -23,6 +23,8 @@ jobs:
         run: |
           if [ -n "${{ secrets.GOOGLE_SERVICES_JSON }}" ]; then
             echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > android/app/google-services.json
+          elif [ ! -f android/app/google-services.json ] && [ -f ../public/assets/aistudio/google-services__1__ddb54336.json ]; then
+            cp ../public/assets/aistudio/google-services__1__ddb54336.json android/app/google-services.json
           fi
           flutter create . --org com.example --project-name auracare
           flutter pub get

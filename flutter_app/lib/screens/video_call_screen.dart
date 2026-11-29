@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../theme/aura_theme.dart';
 
 class VideoCallScreen extends StatefulWidget {
   final String counsellorName;
@@ -74,7 +75,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFFF8F7FF),
+      backgroundColor: AuraColors.canvas,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -92,7 +93,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 14),
                     decoration: const BoxDecoration(
-                      color: Color(0xFF7C3AED),
+                      color: AuraColors.primary,
                       borderRadius:
                           BorderRadius.vertical(top: Radius.circular(24)),
                     ),
@@ -113,7 +114,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                             Text(
                               'Private with ${widget.counsellorName}',
                               style: const TextStyle(
-                                  color: Color(0xFFEDE9FE), fontSize: 12),
+                                  color: AuraColors.lavenderSoft, fontSize: 12),
                             ),
                           ],
                         ),
@@ -141,18 +142,17 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                             constraints: const BoxConstraints(maxWidth: 260),
                             decoration: BoxDecoration(
                               color: m.isMe
-                                  ? const Color(0xFF7C3AED)
-                                  : Colors.white,
+                                  ? AuraColors.primary
+                                  : AuraColors.surface,
                               borderRadius: BorderRadius.circular(16),
                               border: m.isMe
                                   ? null
-                                  : Border.all(
-                                      color: const Color(0xFFEDE9FE)),
+                                  : Border.all(color: AuraColors.lavenderSoft),
                             ),
                             child: Text(
                               m.text,
                               style: TextStyle(
-                                color: m.isMe ? Colors.white : Colors.black87,
+                                color: m.isMe ? Colors.white : AuraColors.ink,
                                 fontSize: 14,
                               ),
                             ),
@@ -163,7 +163,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                   ),
                   Container(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-                    color: Colors.white,
+                    color: AuraColors.surface,
                     child: Row(
                       children: [
                         Expanded(
@@ -172,20 +172,20 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                             decoration: InputDecoration(
                               hintText: 'Type silently if you prefer...',
                               filled: true,
-                              fillColor: const Color(0xFFF8F7FF),
+                              fillColor: AuraColors.canvas,
                               contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16, vertical: 10),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(24),
                                 borderSide: const BorderSide(
-                                    color: Color(0xFFDDD6FE)),
+                                    color: AuraColors.lavenderBorder),
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         CircleAvatar(
-                          backgroundColor: const Color(0xFF7C3AED),
+                          backgroundColor: AuraColors.primary,
                           child: IconButton(
                             icon: const Icon(Icons.send_rounded,
                                 color: Colors.white, size: 18),
@@ -214,7 +214,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1E1B4B),
+      backgroundColor: AuraColors.ink,
       body: SafeArea(
         child: Column(
           children: [
@@ -229,12 +229,12 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                         Row(
                           children: [
                             const Icon(Icons.verified_user_rounded,
-                                size: 14, color: Color(0xFFC4B5FD)),
+                                size: 14, color: AuraColors.lavenderAccent),
                             const SizedBox(width: 6),
                             Text(
                               'Private Session · $_timerLabel',
                               style: const TextStyle(
-                                color: Color(0xFFDDD6FE),
+                                color: AuraColors.lavenderBorder,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -253,7 +253,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                         Text(
                           widget.specialty,
                           style: const TextStyle(
-                              color: Color(0xFFC4B5FD), fontSize: 12),
+                              color: AuraColors.lavenderAccent, fontSize: 12),
                         ),
                       ],
                     ),
@@ -285,7 +285,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                         gradient: const LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF312E81), Color(0xFF1E1B4B)],
+                          colors: [AuraColors.inkMid, AuraColors.ink],
                         ),
                         borderRadius: BorderRadius.circular(28),
                         border: Border.all(
@@ -301,11 +301,11 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                               width: 112,
                               height: 112,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF7C3AED),
+                                color: AuraColors.primary,
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF7C3AED)
+                                    color: AuraColors.primary
                                         .withValues(alpha: 0.4),
                                     blurRadius: 24,
                                     spreadRadius: 8,
@@ -339,7 +339,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                                 ? 'Connected · Audio active'
                                 : 'Speaker muted',
                             style: const TextStyle(
-                                color: Color(0xFFDDD6FE), fontSize: 13),
+                                color: AuraColors.lavenderBorder, fontSize: 13),
                           ),
                           if (_showGroundingCue) ...[
                             const SizedBox(height: 20),
@@ -374,8 +374,8 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                       decoration: BoxDecoration(
                         color: const Color(0xFF0F0D2E),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                            color: const Color(0xFF7C3AED), width: 2),
+                        border:
+                            Border.all(color: AuraColors.primary, width: 2),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -384,14 +384,14 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                             _camOn
                                 ? Icons.person_rounded
                                 : Icons.videocam_off_rounded,
-                            color: const Color(0xFFDDD6FE),
+                            color: AuraColors.lavenderBorder,
                             size: 28,
                           ),
                           const SizedBox(height: 6),
                           Text(
                             _camOn ? 'You' : 'Camera Off',
                             style: const TextStyle(
-                                color: Color(0xFFDDD6FE), fontSize: 11),
+                                color: AuraColors.lavenderBorder, fontSize: 11),
                           ),
                         ],
                       ),
@@ -445,7 +445,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          backgroundColor: const Color(0xFF7C3AED),
+                          backgroundColor: AuraColors.primary,
                           content: Text('Session ended · $_timerLabel'),
                         ),
                       );
@@ -454,7 +454,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
                       width: 60,
                       height: 50,
                       decoration: BoxDecoration(
-                        color: Colors.red.shade600,
+                        color: AuraColors.danger,
                         borderRadius: BorderRadius.circular(25),
                       ),
                       child: const Icon(Icons.call_end_rounded,
@@ -486,7 +486,7 @@ class _VideoCallScreenState extends State<VideoCallScreen>
         ),
         child: Icon(
           icon,
-          color: active ? Colors.white : const Color(0xFF1E1B4B),
+          color: active ? Colors.white : AuraColors.ink,
         ),
       ),
     );

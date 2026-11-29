@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/firebase_service.dart';
 import '../services/supabase_service.dart';
+import '../theme/aura_theme.dart';
 
 class VentingScreen extends StatefulWidget {
   const VentingScreen({super.key});
@@ -83,10 +84,9 @@ class _VentingScreenState extends State<VentingScreen> {
     await showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.check_circle_rounded, color: Color(0xFF7C3AED)),
+            Icon(Icons.check_circle_rounded, color: AuraColors.primary),
             SizedBox(width: 8),
             Text('Saved Safely'),
           ],
@@ -100,7 +100,7 @@ class _VentingScreenState extends State<VentingScreen> {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Done',
-                style: TextStyle(color: Color(0xFF7C3AED))),
+                style: TextStyle(color: AuraColors.primary)),
           ),
         ],
       ),
@@ -112,8 +112,6 @@ class _VentingScreenState extends State<VentingScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Venting Box'),
-        backgroundColor: const Color(0xFF7C3AED),
-        foregroundColor: Colors.white,
         actions: [
           TextButton(
             onPressed: () => setState(() => showSaved = !showSaved),
@@ -124,27 +122,32 @@ class _VentingScreenState extends State<VentingScreen> {
           ),
         ],
       ),
-      backgroundColor: const Color(0xFFF8F7FF),
+      backgroundColor: AuraColors.canvas,
       body: showSaved
           ? ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: savedVents.length,
               itemBuilder: (_, i) {
                 final v = savedVents[i];
-                return Card(
-                  color: Colors.white,
+                return AuraCard(
                   margin: const EdgeInsets.only(bottom: 10),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
-                  child: ListTile(
-                    title: Text(
-                      (v['topic'] ?? 'Just Venting').toString(),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF7C3AED),
+                  radius: 20,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        (v['topic'] ?? 'Just Venting').toString(),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AuraColors.primary,
+                        ),
                       ),
-                    ),
-                    subtitle: Text((v['content'] ?? '').toString()),
+                      const SizedBox(height: 4),
+                      Text(
+                        (v['content'] ?? '').toString(),
+                        style: const TextStyle(color: AuraColors.ink),
+                      ),
+                    ],
                   ),
                 );
               },
@@ -155,11 +158,13 @@ class _VentingScreenState extends State<VentingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text("Share what's on your mind",
-                      style:
-                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 6),
+                      style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: AuraColors.ink)),
+                  const SizedBox(height: 4),
                   const Text('Anonymous • No name • Saved securely',
-                      style: TextStyle(fontSize: 14, color: Colors.grey)),
+                      style: TextStyle(fontSize: 13, color: AuraColors.muted)),
                   const SizedBox(height: 12),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -171,10 +176,10 @@ class _VentingScreenState extends State<VentingScreen> {
                           child: ChoiceChip(
                             label: Text(t),
                             selected: active,
-                            selectedColor: const Color(0xFF7C3AED),
-                            backgroundColor: const Color(0xFFEDE9FE),
+                            selectedColor: AuraColors.primary,
+                            backgroundColor: AuraColors.lavenderSoft,
                             labelStyle: TextStyle(
-                              color: active ? Colors.white : Colors.black87,
+                              color: active ? Colors.white : AuraColors.ink,
                               fontWeight: FontWeight.w600,
                             ),
                             onSelected: (_) =>
@@ -193,11 +198,6 @@ class _VentingScreenState extends State<VentingScreen> {
                       textAlignVertical: TextAlignVertical.top,
                       decoration: const InputDecoration(
                         hintText: 'Write here... no judgement, just share.',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
                       ),
                     ),
                   ),
@@ -206,8 +206,10 @@ class _VentingScreenState extends State<VentingScreen> {
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Also post anonymously to Community',
                         style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600)),
-                    activeThumbColor: const Color(0xFF7C3AED),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AuraColors.ink)),
+                    activeThumbColor: AuraColors.primary,
                     value: shareToCommunity,
                     onChanged: (v) => setState(() => shareToCommunity = v),
                   ),
@@ -230,12 +232,6 @@ class _VentingScreenState extends State<VentingScreen> {
                               color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.w600)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF7C3AED),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                      ),
                     ),
                   ),
                 ],

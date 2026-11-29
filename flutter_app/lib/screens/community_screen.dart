@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import '../services/admin_sync_service.dart';
 import '../services/firebase_service.dart';
 import '../services/supabase_service.dart';
+import '../theme/aura_theme.dart';
 
 class _PostItem {
+  final String id;
   final String title;
   final String body;
   final String category;
@@ -12,6 +15,7 @@ class _PostItem {
   final List<String> replies;
 
   _PostItem({
+    required this.id,
     required this.title,
     required this.body,
     required this.category,
@@ -35,6 +39,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   final List<_PostItem> posts = [
     _PostItem(
+      id: 'post-1',
       title: 'Feeling stressed before exams',
       body: 'Taking 20-minute study chunks with short breaks helps a bit.',
       category: 'Exams',
@@ -43,6 +48,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       replies: ['You are doing better than you think!'],
     ),
     _PostItem(
+      id: 'post-2',
       title: 'How do you handle overthinking at night?',
       body: 'My mind replays the whole day right before sleep.',
       category: 'Overthinking',
@@ -51,6 +57,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       replies: ['Writing a 3-line brain dump before bed helps me.'],
     ),
     _PostItem(
+      id: 'post-3',
       title: 'Small win today — finished my revision',
       body: 'Put my phone in another room and completed two chapters.',
       category: 'Wins',
@@ -68,9 +75,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AuraColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Padding(
@@ -85,7 +92,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('Share Anonymously',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: AuraColors.ink)),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -94,10 +104,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   return ChoiceChip(
                     label: Text(c),
                     selected: active,
-                    selectedColor: const Color(0xFF7C3AED),
-                    backgroundColor: const Color(0xFFEDE9FE),
+                    selectedColor: AuraColors.primary,
+                    backgroundColor: AuraColors.lavenderSoft,
                     labelStyle: TextStyle(
-                      color: active ? Colors.white : Colors.black87,
+                      color: active ? Colors.white : AuraColors.ink,
+                      fontWeight: FontWeight.w600,
                     ),
                     onSelected: (_) => setSheetState(() => category = c),
                   );
@@ -106,32 +117,21 @@ class _CommunityScreenState extends State<CommunityScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: titleCtrl,
-                decoration: const InputDecoration(
-                  hintText: 'Short headline...',
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(12))),
-                ),
+                decoration:
+                    const InputDecoration(hintText: 'Short headline...'),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: bodyCtrl,
                 maxLines: 3,
                 decoration: const InputDecoration(
-                  hintText: 'Share what is on your mind...',
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(12))),
-                ),
+                    hintText: 'Share what is on your mind...'),
               ),
               const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
                 height: 46,
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF7C3AED),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24)),
-                  ),
                   onPressed: () async {
                     if (titleCtrl.text.trim().isEmpty ||
                         bodyCtrl.text.trim().isEmpty) {
@@ -143,6 +143,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       posts.insert(
                         0,
                         _PostItem(
+                          id: 'post_${DateTime.now().millisecondsSinceEpoch}',
                           title: title,
                           body: body,
                           category: category,
@@ -182,9 +183,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFFF8F7FF),
+      backgroundColor: AuraColors.canvas,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Padding(
@@ -200,20 +201,19 @@ class _CommunityScreenState extends State<CommunityScreen> {
             children: [
               Text(post.title,
                   style: const TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.bold)),
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AuraColors.ink)),
               const SizedBox(height: 6),
-              Text(post.body, style: const TextStyle(color: Colors.black87)),
+              Text(post.body, style: const TextStyle(color: AuraColors.muted)),
               const SizedBox(height: 14),
               ...post.replies.map(
-                (r) => Container(
-                  width: double.infinity,
+                (r) => AuraCard(
                   margin: const EdgeInsets.only(bottom: 8),
+                  radius: 14,
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text('Anonymous Peer: $r'),
+                  child: Text('Anonymous Peer: $r',
+                      style: const TextStyle(color: AuraColors.ink)),
                 ),
               ),
               const SizedBox(height: 8),
@@ -222,18 +222,19 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   Expanded(
                     child: TextField(
                       controller: replyCtrl,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Write a kind reply...',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: AuraColors.surface,
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(24))),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   CircleAvatar(
-                    backgroundColor: const Color(0xFF7C3AED),
+                    backgroundColor: AuraColors.primary,
                     child: IconButton(
                       icon: const Icon(Icons.send_rounded,
                           color: Colors.white, size: 18),
@@ -258,9 +259,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final removedIds =
+        AdminSyncService.currentPublicConfig.removedPostIds.toSet();
+    final moderated = posts.where((p) => !removedIds.contains(p.id));
     final visible = selectedCategory == 'All'
-        ? posts
-        : posts.where((p) => p.category == selectedCategory).toList();
+        ? moderated.toList()
+        : moderated.where((p) => p.category == selectedCategory).toList();
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -272,11 +276,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Community',
-                    style:
-                        TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                SizedBox(height: 4),
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: AuraColors.ink)),
+                SizedBox(height: 2),
                 Text('Anonymous • Moderated • Safe space',
-                    style: TextStyle(fontSize: 13, color: Colors.grey)),
+                    style: TextStyle(fontSize: 13, color: AuraColors.muted)),
               ],
             ),
             ElevatedButton.icon(
@@ -284,11 +290,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
               icon: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
               label: const Text('New Post',
                   style: TextStyle(color: Colors.white)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7C3AED),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20)),
-              ),
             ),
           ],
         ),
@@ -303,10 +304,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 child: ChoiceChip(
                   label: Text(c),
                   selected: active,
-                  selectedColor: const Color(0xFF7C3AED),
-                  backgroundColor: const Color(0xFFEDE9FE),
+                  selectedColor: AuraColors.primary,
+                  backgroundColor: AuraColors.lavenderSoft,
                   labelStyle: TextStyle(
-                      color: active ? Colors.white : Colors.black87,
+                      color: active ? Colors.white : AuraColors.ink,
                       fontWeight: FontWeight.w600),
                   onSelected: (_) => setState(() => selectedCategory = c),
                 ),
@@ -316,58 +317,56 @@ class _CommunityScreenState extends State<CommunityScreen> {
         ),
         const SizedBox(height: 14),
         ...visible.map(
-          (post) => Card(
-            color: Colors.white,
-            elevation: 2,
+          (post) => AuraCard(
             margin: const EdgeInsets.only(bottom: 12),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Anonymous • ${post.category} • ${post.timeLabel}',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(post.title,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(post.body, style: const TextStyle(color: Colors.black87)),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      TextButton.icon(
-                        onPressed: () {
-                          setState(() {
-                            post.hearted = !post.hearted;
-                            post.hearts += post.hearted ? 1 : -1;
-                          });
-                        },
-                        icon: Icon(
-                          post.hearted
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          size: 18,
-                          color: const Color(0xFF7C3AED),
-                        ),
-                        label: Text('${post.hearts}',
-                            style: const TextStyle(color: Color(0xFF7C3AED))),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Anonymous • ${post.category} • ${post.timeLabel}',
+                  style:
+                      const TextStyle(fontSize: 12, color: AuraColors.muted),
+                ),
+                const SizedBox(height: 6),
+                Text(post.title,
+                    style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AuraColors.ink)),
+                const SizedBox(height: 4),
+                Text(post.body,
+                    style:
+                        const TextStyle(color: AuraColors.muted, height: 1.45)),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          post.hearted = !post.hearted;
+                          post.hearts += post.hearted ? 1 : -1;
+                        });
+                      },
+                      icon: Icon(
+                        post.hearted
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 18,
+                        color: AuraColors.primary,
                       ),
-                      TextButton.icon(
-                        onPressed: () => _openReplies(post),
-                        icon: const Icon(Icons.chat_bubble_outline_rounded,
-                            size: 18, color: Color(0xFF7C3AED)),
-                        label: Text('${post.replies.length} replies',
-                            style: const TextStyle(color: Color(0xFF7C3AED))),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                      label: Text('${post.hearts}',
+                          style: const TextStyle(color: AuraColors.primary)),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => _openReplies(post),
+                      icon: const Icon(Icons.chat_bubble_outline_rounded,
+                          size: 18, color: AuraColors.primary),
+                      label: Text('${post.replies.length} replies',
+                          style: const TextStyle(color: AuraColors.primary)),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

@@ -4,6 +4,7 @@ import '../main.dart';
 import '../services/firebase_service.dart';
 import '../services/supabase_service.dart';
 import '../smooth_route.dart';
+import '../theme/aura_theme.dart';
 
 class CompleteProfileScreen extends StatefulWidget {
   final bool isEditing;
@@ -176,7 +177,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       Navigator.pop(context, profile);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          backgroundColor: Color(0xFF7C3AED),
+          backgroundColor: AuraColors.primary,
           content: Text('Profile updated'),
         ),
       );
@@ -200,17 +201,15 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         title: Text(
           widget.isEditing ? 'Edit Student Profile' : 'Complete Your Profile',
         ),
-        backgroundColor: const Color(0xFF7C3AED),
-        foregroundColor: Colors.white,
         automaticallyImplyLeading: widget.isEditing,
       ),
-      backgroundColor: const Color(0xFFF8F7FF),
+      backgroundColor: AuraColors.canvas,
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           const Text(
             'Essential details personalize counselling and emergency support.',
-            style: TextStyle(fontSize: 13, color: Colors.grey),
+            style: TextStyle(fontSize: 13, color: AuraColors.muted),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -220,14 +219,14 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
           const SizedBox(height: 12),
           InkWell(
             onTap: _pickDob,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             child: InputDecorator(
               decoration: _dec('Date of Birth & Age *', Icons.cake_outlined),
               child: Text(
                 dobText,
                 style: TextStyle(
                   fontSize: 15,
-                  color: _dob == null ? Colors.grey : Colors.black87,
+                  color: _dob == null ? AuraColors.muted : AuraColors.ink,
                 ),
               ),
             ),
@@ -261,7 +260,8 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: _cityCtrl,
-            decoration: _dec('City / Campus Location *', Icons.location_on_outlined),
+            decoration:
+                _dec('City / Campus Location *', Icons.location_on_outlined),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -291,19 +291,13 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
           ),
           if (_error.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(_error, style: const TextStyle(color: Colors.red)),
+            Text(_error, style: const TextStyle(color: AuraColors.danger)),
           ],
           const SizedBox(height: 20),
           SizedBox(
             height: 48,
             child: ElevatedButton(
               onPressed: _saving ? null : _save,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7C3AED),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-              ),
               child: _saving
                   ? const SizedBox(
                       height: 20,
@@ -333,12 +327,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   InputDecoration _dec(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: Icon(icon, color: const Color(0xFF7C3AED)),
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      prefixIcon: Icon(icon, color: AuraColors.primary),
     );
   }
 }

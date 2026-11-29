@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../services/firebase_service.dart';
 import '../services/supabase_service.dart';
 import '../smooth_route.dart';
+import '../theme/aura_theme.dart';
 import 'video_call_screen.dart';
 
 class BookingScreen extends StatefulWidget {
@@ -61,10 +62,9 @@ class _BookingScreenState extends State<BookingScreen> {
     await showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.event_available_rounded, color: Color(0xFF7C3AED)),
+            Icon(Icons.event_available_rounded, color: AuraColors.primary),
             SizedBox(width: 8),
             Text('Booking Confirmed'),
           ],
@@ -88,7 +88,7 @@ class _BookingScreenState extends State<BookingScreen> {
             },
             child: const Text('Join Video Call',
                 style: TextStyle(
-                    color: Color(0xFF7C3AED), fontWeight: FontWeight.w700)),
+                    color: AuraColors.primary, fontWeight: FontWeight.w700)),
           ),
           TextButton(
             onPressed: () {
@@ -96,7 +96,7 @@ class _BookingScreenState extends State<BookingScreen> {
               Navigator.pop(context);
             },
             child: const Text('Done',
-                style: TextStyle(color: Color(0xFF7C3AED))),
+                style: TextStyle(color: AuraColors.primary)),
           ),
         ],
       ),
@@ -106,33 +106,50 @@ class _BookingScreenState extends State<BookingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Book a Session'),
-        backgroundColor: const Color(0xFF7C3AED),
-        foregroundColor: Colors.white,
-      ),
-      backgroundColor: const Color(0xFFF8F7FF),
+      appBar: AppBar(title: const Text('Book a Session')),
+      backgroundColor: AuraColors.canvas,
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            color: Colors.white,
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
-            child: ListTile(
-              leading: const Icon(Icons.person_outline_rounded,
-                  color: Color(0xFF7C3AED), size: 28),
-              title: Text(widget.counsellorName,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600)),
-              subtitle: Text('${widget.specialty} • 45 min session',
-                  style: const TextStyle(fontSize: 14, color: Colors.grey)),
+          AuraCard(
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AuraColors.lavenderSoft,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Icon(Icons.person_outline_rounded,
+                      color: AuraColors.primary, size: 26),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(widget.counsellorName,
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AuraColors.ink)),
+                      const SizedBox(height: 2),
+                      Text('${widget.specialty} • 45 min session',
+                          style: const TextStyle(
+                              fontSize: 13, color: AuraColors.muted)),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           const Text('Choose a day',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AuraColors.ink)),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -143,25 +160,27 @@ class _BookingScreenState extends State<BookingScreen> {
                 onTap: () => setState(() => selectedDay = day),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
-                    color: active
-                        ? const Color(0xFF7C3AED)
-                        : const Color(0xFFEDE9FE),
+                    color:
+                        active ? AuraColors.primary : AuraColors.lavenderSoft,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(day,
                       style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          color: active ? Colors.white : Colors.black87)),
+                          color: active ? Colors.white : AuraColors.ink)),
                 ),
               );
             }).toList(),
           ),
           const SizedBox(height: 18),
           const Text('Pick a time slot',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AuraColors.ink)),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -172,25 +191,27 @@ class _BookingScreenState extends State<BookingScreen> {
                 onTap: () => setState(() => selectedSlot = slot),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
-                    color: active
-                        ? const Color(0xFF7C3AED)
-                        : const Color(0xFFEDE9FE),
+                    color:
+                        active ? AuraColors.primary : AuraColors.lavenderSoft,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(slot,
                       style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          color: active ? Colors.white : Colors.black87)),
+                          color: active ? Colors.white : AuraColors.ink)),
                 ),
               );
             }).toList(),
           ),
           const SizedBox(height: 18),
           const Text('Session format',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AuraColors.ink)),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -200,10 +221,10 @@ class _BookingScreenState extends State<BookingScreen> {
               return ChoiceChip(
                 label: Text(f),
                 selected: active,
-                selectedColor: const Color(0xFF7C3AED),
-                backgroundColor: const Color(0xFFEDE9FE),
+                selectedColor: AuraColors.primary,
+                backgroundColor: AuraColors.lavenderSoft,
                 labelStyle: TextStyle(
-                    color: active ? Colors.white : Colors.black87,
+                    color: active ? Colors.white : AuraColors.ink,
                     fontWeight: FontWeight.w600),
                 onSelected: (_) => setState(() => selectedFormat = f),
               );
@@ -211,19 +232,13 @@ class _BookingScreenState extends State<BookingScreen> {
           ),
           const SizedBox(height: 20),
           const Text('Session fee: Free with Campus Wellness Pro',
-              style: TextStyle(fontSize: 14, color: Colors.grey)),
+              style: TextStyle(fontSize: 13, color: AuraColors.muted)),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             height: 48,
             child: ElevatedButton(
               onPressed: isSaving ? null : _confirm,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7C3AED),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-              ),
               child: isSaving
                   ? const SizedBox(
                       height: 20,

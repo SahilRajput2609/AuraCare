@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+import '../services/admin_sync_service.dart';
+import '../theme/aura_theme.dart';
 
 class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key});
@@ -27,6 +29,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   @override
   void initState() {
     super.initState();
+    final granted = AdminSyncService.currentStudentAccess?.grantedPlan;
+    if (granted == 'pro') _activePlan = 'Campus Wellness Pro';
+    if (granted == 'enterprise') _activePlan = 'Institution Enterprise';
     _razorpay = Razorpay();
     _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
     _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
@@ -71,7 +76,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: const Color(0xFF7C3AED),
+          backgroundColor: AuraColors.primary,
           content: Text('$planName activated · ${response.paymentId ?? ''}'),
         ),
       );
@@ -110,7 +115,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       setState(() => _activePlan = planName);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: const Color(0xFF7C3AED),
+          backgroundColor: AuraColors.primary,
           content: Text('Switched to $planName'),
         ),
       );
@@ -170,7 +175,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AuraColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -191,7 +196,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   margin: const EdgeInsets.only(top: 12, bottom: 14),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF7C3AED),
+                    color: AuraColors.primary,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Column(
@@ -199,8 +204,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     children: [
                       const Text(
                         'Razorpay Trusted Checkout',
-                        style:
-                            TextStyle(color: Color(0xFFEDE9FE), fontSize: 12),
+                        style: TextStyle(
+                            color: AuraColors.lavenderSoft, fontSize: 12),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -230,10 +235,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     return ChoiceChip(
                       label: Text(m),
                       selected: selected,
-                      selectedColor: const Color(0xFF7C3AED),
-                      backgroundColor: const Color(0xFFEDE9FE),
+                      selectedColor: AuraColors.primary,
+                      backgroundColor: AuraColors.lavenderSoft,
                       labelStyle: TextStyle(
-                        color: selected ? Colors.white : Colors.black87,
+                        color: selected ? Colors.white : AuraColors.ink,
                         fontWeight: FontWeight.w600,
                       ),
                       onSelected: (_) => setSheetState(() => method = m),
@@ -244,25 +249,23 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 if (method == 'UPI')
                   TextField(
                     controller: upiCtrl,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       labelText: 'UPI ID / VPA',
                       hintText: 'student@okaxis',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
                     ),
                   )
                 else
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8F7FF),
+                      color: AuraColors.canvas,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFEDE9FE)),
+                      border: Border.all(color: AuraColors.lavenderSoft),
                     ),
                     child: Text(
                       'Authorize $method payment securely via Razorpay gateway.',
-                      style: const TextStyle(fontSize: 13),
+                      style:
+                          const TextStyle(fontSize: 13, color: AuraColors.ink),
                     ),
                   ),
                 const SizedBox(height: 18),
@@ -292,19 +295,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               setState(() => _activePlan = planName);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  backgroundColor: const Color(0xFF7C3AED),
+                                  backgroundColor: AuraColors.primary,
                                   content:
                                       Text('$planName activated · Txn $txId'),
                                 ),
                               );
                             }
                           },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7C3AED),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                    ),
                     icon: processing
                         ? const SizedBox(
                             height: 16,
@@ -378,23 +375,21 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Subscription Plans'),
-        backgroundColor: const Color(0xFF7C3AED),
-        foregroundColor: Colors.white,
-      ),
-      backgroundColor: const Color(0xFFF8F7FF),
+      appBar: AppBar(title: const Text('Subscription Plans')),
+      backgroundColor: AuraColors.canvas,
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Active: $_activePlan',
-                style: const TextStyle(
-                  color: Color(0xFF7C3AED),
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  'Active: $_activePlan',
+                  style: const TextStyle(
+                    color: AuraColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               SegmentedButton<bool>(
@@ -412,98 +407,87 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           ...plans.map((p) {
             final price = _isAnnual ? p.annual : p.monthly;
             final isCurrent = _activePlan == p.name;
-            return Card(
-              color: Colors.white,
+            return AuraCard(
               margin: const EdgeInsets.only(bottom: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(
-                  color: p.highlighted
-                      ? const Color(0xFF7C3AED)
-                      : const Color(0xFFEDE9FE),
-                  width: p.highlighted ? 1.6 : 1,
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p.name,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+              borderColor: p.highlighted
+                  ? AuraColors.primary
+                  : AuraColors.lavenderSoft,
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    p.name,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: AuraColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    p.tagline,
+                    style:
+                        const TextStyle(fontSize: 13, color: AuraColors.muted),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    price == 0
+                        ? 'Free'
+                        : '₹$price / ${_isAnnual ? 'year' : 'month'}',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: AuraColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ...p.features.map(
+                    (f) => Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.check_circle_rounded,
+                              size: 16, color: AuraColors.primary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                              child: Text(f,
+                                  style: const TextStyle(
+                                      fontSize: 13, color: AuraColors.ink))),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      p.tagline,
-                      style: const TextStyle(fontSize: 13, color: Colors.grey),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      price == 0
-                          ? 'Free'
-                          : '₹$price / ${_isAnnual ? 'year' : 'month'}',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1E1B4B),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: ElevatedButton(
+                      onPressed: (isCurrent || _isLoadingOrder)
+                          ? null
+                          : () => _startRazorpayCheckout(
+                                planId: p.id,
+                                planName: p.name,
+                                amountInr: price,
+                              ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AuraColors.primary,
+                        disabledBackgroundColor: AuraColors.lavenderSoft,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    ...p.features.map(
-                      (f) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.check_circle_rounded,
-                                size: 16, color: Color(0xFF7C3AED)),
-                            const SizedBox(width: 8),
-                            Expanded(
-                                child: Text(f,
-                                    style: const TextStyle(fontSize: 13))),
-                          ],
+                      child: Text(
+                        isCurrent
+                            ? 'Current Plan'
+                            : price == 0
+                                ? 'Switch to Starter'
+                                : 'Pay with Razorpay',
+                        style: TextStyle(
+                          color: isCurrent ? AuraColors.primary : Colors.white,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 44,
-                      child: ElevatedButton(
-                        onPressed: (isCurrent || _isLoadingOrder)
-                            ? null
-                            : () => _startRazorpayCheckout(
-                                  planId: p.id,
-                                  planName: p.name,
-                                  amountInr: price,
-                                ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF7C3AED),
-                          disabledBackgroundColor: const Color(0xFFEDE9FE),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(22),
-                          ),
-                        ),
-                        child: Text(
-                          isCurrent
-                              ? 'Current Plan'
-                              : price == 0
-                                  ? 'Switch to Starter'
-                                  : 'Pay with Razorpay',
-                          style: TextStyle(
-                            color: isCurrent
-                                ? const Color(0xFF7C3AED)
-                                : Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             );
           }),
